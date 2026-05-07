@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise de Impacto — UX Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #F7F5F0;
+    --white:    #FFFFFF;
+    --border:   #E2DDD6;
+    --border2:  #CCC8C0;
+    --navy:     #1B3461;
+    --navy-lt:  #2A4F8F;
+    --ink:      #1A1A22;
+    --body:     #3D3D4A;
+    --muted:    #7A7A8A;
+    --faint:    #A8A8B5;
+    --green:    #1A6640;
+    --green-bg: #EBF5F0;
+    --green-bd: #B8DDC8;
+    --red:      #8B1A2A;
+    --red-bg:   #FBF0F0;
+    --red-bd:   #E8B8BF;
+    --amber:    #7A5800;
+    --amber-bg: #FDF7E8;
+    --amber-bd: #E8D898;
+    --blue-bg:  #EEF3FA;
+    --blue-bd:  #BDD0EE;
+    --shadow:   0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; line-height: 1.5; min-height: 100vh; }
+
+  .topbar { background: var(--navy); padding: 0 40px; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { width: 28px; height: 28px; background: rgba(255,255,255,0.12); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .topbar-name { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: #fff; }
+  .topbar-meta { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .page { max-width: 1080px; margin: 0 auto; padding: 36px 32px 64px; }
+
+  .page-header { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--navy); display: flex; justify-content: space-between; align-items: flex-end; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .page-title span { display: block; font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 5px; }
+  .page-badge { background: var(--blue-bg); border: 1px solid var(--blue-bd); color: var(--navy-lt); font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .method-note { background: var(--blue-bg); border: 1px solid var(--blue-bd); border-left: 3px solid var(--navy); border-radius: 0 6px 6px 0; padding: 14px 18px; margin-bottom: 28px; font-size: 13px; color: var(--body); line-height: 1.7; }
+  .method-note strong { color: var(--navy); font-weight: 600; }
+
+  .layout { display: grid; grid-template-columns: 1fr 400px; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  /* CARDS */
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+  .card-header { padding: 13px 20px; border-bottom: 1px solid var(--border); background: #FAFAF8; display: flex; align-items: center; gap: 10px; }
+  .card-num { width: 22px; height: 22px; background: var(--navy); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; }
+  .card-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+  .card-note { font-size: 11px; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .card-body { padding: 20px; }
+
+  .field { margin-bottom: 16px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+  .field-hint { font-size: 11px; color: var(--faint); margin-bottom: 5px; font-style: italic; }
+
+  .input-wrap { display: flex; align-items: center; background: var(--white); border: 1px solid var(--border2); border-radius: 5px; padding: 8px 12px; gap: 6px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .input-wrap:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,52,97,0.08); }
+  .input-wrap .affix { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .input-wrap input { background: none; border: none; outline: none; color: var(--ink); font-size: 14px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; width: 100%; }
+
+  input[type=text].text-field { background: var(--white); border: 1px solid var(--border2); border-radius: 5px; padding: 8px 12px; color: var(--ink); font-size: 13px; font-family: 'IBM Plex Sans', sans-serif; width: 100%; outline: none; transition: border-color 0.15s; }
+  input[type=text].text-field:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(27,52,97,0.08); }
+
+  .slider-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border2); border-radius: 5px; padding: 10px 12px; background: var(--white); }
+  .slider-row input[type=range] { flex: 1; -webkit-appearance: none; height: 3px; border-radius: 2px; outline: none; cursor: pointer; }
+  .slider-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--white); border: 2px solid var(--navy); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .slider-num { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; min-width: 48px; text-align: right; }
+
+  .stat-strip { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .stat-cell { flex: 1; padding: 12px 14px; border-right: 1px solid var(--border); }
+  .stat-cell:last-child { border-right: none; }
+  .stat-cell.hl { background: var(--green-bg); }
+  .stat-label { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .stat-val { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .stat-cell.hl .stat-val { color: var(--green); }
+
+  /* SENSITIVITY TABLE */
+  .sens-wrap { overflow-x: auto; }
+  table.sens { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.sens thead tr { border-bottom: 2px solid var(--navy); }
+  table.sens th { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 12px; text-align: left; }
+  table.sens td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.sens tr:last-child td { border-bottom: none; }
+  table.sens tr:hover td { background: #FAFAF8; }
+  table.sens tr.row-active td { background: var(--green-bg) !important; }
+  .pp-tag { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 3px; border: 1px solid; }
+  .bar-cell { display: flex; align-items: center; gap: 10px; }
+  .bar-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 50px; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+  .bar-amount { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; min-width: 88px; text-align: right; }
+  .yr-val { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
+
+  /* WHAT-IF */
+  .whatif-block { background: var(--green-bg); border: 1px solid var(--green-bd); border-radius: 8px; padding: 16px 18px; margin-top: 18px; }
+  .whatif-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green); margin-bottom: 14px; }
+  .whatif-slider-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .whatif-slider-wrap label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .whatif-slider-wrap input[type=range] { flex: 1; -webkit-appearance: none; height: 3px; border-radius: 2px; outline: none; cursor: pointer; }
+  .whatif-slider-wrap input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--white); border: 2px solid var(--green); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .whatif-result { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .whatif-cell { background: var(--white); border: 1px solid var(--green-bd); border-radius: 5px; padding: 10px 12px; }
+  .wc-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+  .wc-val { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600; color: var(--green); }
+  .wc-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  /* TIMELINE */
+  .tl-track { display: flex; height: 26px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+  .tl-seg { display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; overflow: hidden; white-space: nowrap; transition: width 0.4s; }
+  .tl-research { background: #D6E4F5; color: var(--navy); }
+  .tl-impl     { background: #D6EDE2; color: var(--green); }
+  .tl-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+  .tl-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .tl-dot  { width: 10px; height: 10px; border-radius: 2px; }
+  .cost-box { margin-top: 14px; padding: 12px 14px; background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: 6px; }
+  .cost-box .c-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+  .cost-box .c-val { font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 600; color: var(--red); }
+  .cost-box .c-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ═══════════════════════════════════════
+     PAINEL DO DECISOR — argumento progressivo
+     ═══════════════════════════════════════ */
+
+  .decisor-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .dp-header {
+    background: var(--navy);
+    padding: 16px 20px;
+  }
+
+  .dp-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 4px;
+  }
+
+  .dp-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.25;
+  }
+
+  .dp-subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* Argument blocks */
+  .arg-block {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .arg-block:last-child { border-bottom: none; }
+
+  .arg-block.objection {
+    background: var(--bg);
+  }
+
+  .arg-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .arg-num .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .arg-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .arg-text {
+    font-size: 12.5px;
+    color: var(--body);
+    line-height: 1.8;
+  }
+
+  .arg-text strong { color: var(--navy); font-weight: 600; }
+  .arg-text em { color: var(--muted); font-style: italic; }
+
+  /* Inline data chips */
+  .chip {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+
+  .chip-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+  .chip-red   { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-bd); }
+  .chip-navy  { background: var(--blue-bg);  color: var(--navy);  border: 1px solid var(--blue-bd); }
+  .chip-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+
+  /* Objection badge */
+  .obj-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+  }
+  .obj-badge.q { background: var(--blue-bg); border: 1px solid var(--blue-bd); color: var(--navy-lt); }
+  .obj-badge.a { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: var(--amber); }
+
+  /* CTA block */
+  .dp-cta {
+    background: var(--navy);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dp-cta-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.5;
+  }
+
+  .copy-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    padding: 7px 14px;
+    color: rgba(255,255,255,0.8);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  .copy-btn.copied { border-color: #6EE7B7; color: #6EE7B7; }
+
+  .page-footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
+  .footer-note { font-size: 11px; color: var(--faint); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .card { animation: fadeUp 0.4s ease both; }
+  .card:nth-child(1) { animation-delay: .04s; }
+  .card:nth-child(2) { animation-delay: .08s; }
+  .card:nth-child(3) { animation-delay: .12s; }
+  .card:nth-child(4) { animation-delay: .16s; }
+  .decisor-panel { animation: fadeUp 0.4s ease .2s both; }
+
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* MODE TOGGLE */
+  .mode-toggle {
+    display: flex;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px;
+    gap: 4px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .mode-btn .mb-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+  .mode-btn .mb-desc  { display: block; font-size: 11px; font-weight: 400; color: var(--faint); }
+
+  .mode-btn.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .mode-btn.active .mb-desc { color: rgba(255,255,255,0.55); }
+
+  /* EVIDENCE SELECTOR — multi-select */
+  .evid-selector { display: none; margin-bottom: 18px; }
+  .evid-selector.show { display: block; }
+  .evid-selector-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); margin-bottom: 10px; }
+  .evid-selector-hint  { font-size: 11px; color: var(--muted); margin-bottom: 12px; font-style: italic; }
+
+  .evid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .evid-btn {
+    border: 1.5px solid var(--border2);
+    border-radius: 7px;
+    padding: 10px 12px;
+    background: var(--white);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    font-family: 'IBM Plex Sans', sans-serif;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .evid-btn:hover { border-color: var(--navy-lt); background: var(--blue-bg); }
+
+  .evid-btn.selected {
+    border-color: var(--green);
+    background: var(--green-bg);
+  }
+
+  .evid-check {
+    width: 16px; height: 16px; border-radius: 3px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; transition: all 0.15s;
+  }
+
+  .evid-btn.selected .evid-check {
+    background: var(--green); border-color: var(--green); color: #fff;
+  }
+
+  .evid-content .evid-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .evid-content .evid-desc { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .evid-btn.selected .evid-content .evid-name { color: var(--green); }
+
+  /* QUESTION BLOCKS (painel modo 2) */
+  .qblock { border-bottom: 1px solid var(--border); padding: 15px 20px; }
+  .qblock:last-child { border-bottom: none; }
+
+  .qblock-covered { background: var(--green-bg); }
+  .qblock-missing  { background: var(--white); }
+  .qblock-missing-hi { background: var(--amber-bg); }
+
+  .qblock-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 3px; margin-bottom: 8px;
+  }
+
+  .qblock-badge.covered { background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green); }
+  .qblock-badge.missing  { background: var(--blue-bg);  border: 1px solid var(--blue-bd);  color: var(--navy-lt); }
+  .qblock-badge.gap      { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: var(--amber); }
+
+  .qblock-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px; font-weight: 600; line-height: 1.35;
+    margin-bottom: 8px;
+  }
+
+  .qblock-covered .qblock-question { color: var(--green); }
+  .qblock-missing .qblock-question { color: var(--navy); }
+  .qblock-missing-hi .qblock-question { color: var(--amber); }
+
+  .qblock-answer { font-size: 12px; color: var(--body); line-height: 1.8; }
+  .qblock-answer strong { font-weight: 600; color: var(--navy); }
+  .qblock-answer em { color: var(--muted); }
+
+  /* PRESETS */
+  .evid-presets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+
+  .evid-preset {
+    border: 1.5px solid var(--border2); border-radius: 7px;
+    padding: 10px 13px; background: var(--white); cursor: pointer;
+    text-align: left; font-family: 'IBM Plex Sans', sans-serif; transition: all 0.15s;
+  }
+
+  .evid-preset:hover { border-color: var(--navy-lt); background: var(--blue-bg); }
+  .evid-preset.active-alta  { border-color: var(--green);   background: var(--green-bg); }
+  .evid-preset.active-media { border-color: var(--navy-lt); background: var(--blue-bg); }
+  .evid-preset.active-baixa { border-color: var(--amber);   background: var(--amber-bg); }
+
+  .ep-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+  .evid-preset.active-alta  .ep-label { color: var(--green); }
+  .evid-preset.active-media .ep-label { color: var(--navy-lt); }
+  .evid-preset.active-baixa .ep-label { color: var(--amber); }
+  .evid-preset:not([class*=active]) .ep-label { color: var(--muted); }
+  .ep-desc { font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">📊</div>
+    <span class="topbar-name">Análise de Impacto — UX Research</span>
+  </div>
+  <span class="topbar-meta">Uso Interno · Análise de Sensibilidade</span>
+</div>
+
+<div class="page">
+
+  <div class="page-header">
+    <div class="page-title">
+      <span>Simulador Financeiro</span>
+      Quanto vale investigar este problema?
+    </div>
+    <div class="page-badge">Premissas explícitas</div>
+  </div>
+
+  <!-- INTRO -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:28px;">
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:18px 20px;box-shadow:var(--shadow);">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:8px;">O que é</div>
+      <p style="font-size:12.5px;color:var(--body);line-height:1.75;">Uma ferramenta de apoio à decisão — não um modelo preditivo. Calcula o valor de cada melhora possível na taxa de conversão com dados reais, sem assumir resultados nem fazer forecast.</p>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:18px 20px;box-shadow:var(--shadow);">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:8px;">Para que serve</div>
+      <p style="font-size:12.5px;color:var(--body);line-height:1.75;">Reduzir o risco de decisões sem base e direcionar melhor o investimento — antes de aprovar um research ou ao justificar implementação com base em descobertas já feitas.</p>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:18px 20px;box-shadow:var(--shadow);">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:8px;">Como usar</div>
+      <p style="font-size:12.5px;color:var(--body);line-height:1.75;">Preencha os campos à esquerda com dados reais do Analytics. O painel direito constrói o argumento em tempo real — incluindo como responder a objeções técnicas sobre o próprio modelo.</p>
+    </div>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btnMode1" onclick="setMode('research')">
+      <span class="mb-label">🔍 Justificar o research</span>
+      <span class="mb-desc">Você ainda não fez o research — quer aprovação para investigar</span>
+    </button>
+    <button class="mode-btn" id="btnMode2" onclick="setMode('impl')">
+      <span class="mb-label">⚡ Justificar a implementação</span>
+      <span class="mb-desc">O research já foi feito — quer aprovação para agir com base nas descobertas</span>
+    </button>
+  </div>
+
+  <!-- EVIDENCE SELECTOR (modo 2 only) -->
+  <div class="evid-selector" id="evidSelector">
+    <div class="evid-selector-label">Nível de evidência das descobertas</div>
+    <div class="evid-selector-hint">Escolha um atalho abaixo ou marque individualmente. O painel mostra como responder ao que você não tem.</div>
+
+    <!-- PRESETS -->
+    <div class="evid-presets">
+      <button class="evid-preset" id="preset_alta"  onclick="applyPreset('alta')">
+        <span class="ep-label">Alta</span>
+        <span class="ep-desc">Experimento, A/B test, dados robustos</span>
+      </button>
+      <button class="evid-preset" id="preset_media" onclick="applyPreset('media')">
+        <span class="ep-label">Média</span>
+        <span class="ep-desc">Analytics + survey + qualitativo</span>
+      </button>
+      <button class="evid-preset" id="preset_baixa" onclick="applyPreset('baixa')">
+        <span class="ep-label">Baixa</span>
+        <span class="ep-desc">Apenas qualitativo</span>
+      </button>
+    </div>
+
+    <!-- CHECKBOXES -->
+    <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;">Ajuste se necessário</div>
+    <div class="evid-grid">
+      <button class="evid-btn" id="evid_ab_test"      onclick="toggleEvid('ab_test')">
+        <div class="evid-check" id="chk_ab_test"></div>
+        <div class="evid-content">
+          <div class="evid-name">A/B test / Experimento</div>
+          <div class="evid-desc">Resultado com grupo de controle e tratamento</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_analytics"    onclick="toggleEvid('analytics')">
+        <div class="evid-check" id="chk_analytics"></div>
+        <div class="evid-content">
+          <div class="evid-name">Analytics quantitativo</div>
+          <div class="evid-desc">Funil, GA, Mixpanel — comportamento agregado</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_survey"       onclick="toggleEvid('survey')">
+        <div class="evid-check" id="chk_survey"></div>
+        <div class="evid-content">
+          <div class="evid-name">Survey / Pesquisa quantitativa</div>
+          <div class="evid-desc">Questionário estruturado com amostra representativa</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_serie_hist"   onclick="toggleEvid('serie_hist')">
+        <div class="evid-check" id="chk_serie_hist"></div>
+        <div class="evid-content">
+          <div class="evid-name">Série histórica</div>
+          <div class="evid-desc">Dados ao longo do tempo que confirmam a tendência</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_benchmark"    onclick="toggleEvid('benchmark')">
+        <div class="evid-check" id="chk_benchmark"></div>
+        <div class="evid-content">
+          <div class="evid-name">Benchmark de setor</div>
+          <div class="evid-desc">Dados externos comparativos de contexto similar</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_regressao"    onclick="toggleEvid('regressao')">
+        <div class="evid-check" id="chk_regressao"></div>
+        <div class="evid-content">
+          <div class="evid-name">Regressão / Modelagem</div>
+          <div class="evid-desc">Relação estatística entre variáveis isolada formalmente</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_quali"        onclick="toggleEvid('quali')">
+        <div class="evid-check" id="chk_quali"></div>
+        <div class="evid-content">
+          <div class="evid-name">Pesquisa qualitativa</div>
+          <div class="evid-desc">Entrevistas, sessões gravadas, observação direta</div>
+        </div>
+      </button>
+      <button class="evid-btn" id="evid_elasticidade" onclick="toggleEvid('elasticidade')">
+        <div class="evid-check" id="chk_elasticidade"></div>
+        <div class="evid-content">
+          <div class="evid-name">Elasticidade conhecida</div>
+          <div class="evid-desc">Sabemos como variações neste ponto respondem à taxa</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+
+      <!-- 1 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-num">1</div>
+          <span class="card-title">Linha de Base</span>
+          <span class="card-note">&nbsp;— dados do Analytics</span>
+        </div>
+        <div class="card-body">
+          <div class="field-row">
+            <div class="field">
+              <label>Visitantes / mês</label>
+              <div class="field-hint">Últimos 90 dias</div>
+              <div class="input-wrap"><input type="number" id="visitantes" value="10000" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <label>Taxa de conversão atual</label>
+              <div class="field-hint">Média dos últimos 3 meses</div>
+              <div class="input-wrap"><input type="number" id="taxa" value="3.2" step="0.1" oninput="calc()"><span class="affix">%</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ticket médio</label>
+            <div class="field-hint">Receita por conversão</div>
+            <div class="input-wrap"><span class="affix">R$</span><input type="number" id="ticket" value="250" oninput="calc()"></div>
+          </div>
+          <div class="stat-strip">
+            <div class="stat-cell"><div class="stat-label">Receita atual / mês</div><div class="stat-val" id="recAtual">—</div></div>
+            <div class="stat-cell"><div class="stat-label">Conversões / mês</div><div class="stat-val" id="convAtual">—</div></div>
+            <div class="stat-cell hl"><div class="stat-label">Valor de +1pp</div><div class="stat-val" id="valor1pp">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-num">2</div>
+          <span class="card-title">Ponto de Fricção</span>
+          <span class="card-note">&nbsp;— dado real do funil</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Etapa / problema</label>
+            <input type="text" class="text-field" id="nomeFricao" value="" placeholder="Ex: abandono no cadastro, saída na página de planos…" oninput="calc()">
+          </div>
+          <div class="field">
+            <label id="dropLabel">Taxa de abandono nesse ponto — <span style="font-family:'IBM Plex Mono',monospace;color:var(--red);font-weight:600;">60%</span></label>
+            <div class="field-hint">Fonte: funil do Analytics / heatmap</div>
+            <div class="slider-row">
+              <input type="range" id="dropFunil" min="1" max="95" value="60" oninput="updateDrop(this);calc()"
+                style="background:linear-gradient(90deg,var(--red) 63%,var(--border2) 63%)">
+              <span class="slider-num" style="color:var(--red);" id="dropVal">60%</span>
+            </div>
+          </div>
+          <div style="background:var(--red-bg);border:1px solid var(--red-bd);border-radius:6px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--red);margin-bottom:4px;">Usuários perdidos nesse ponto / mês</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--red);" id="perdidosDisplay">—</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="perdidosSub">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-num">3</div>
+          <span class="card-title">Tabela de Sensibilidade</span>
+          <span class="card-note">&nbsp;— valor de cada melhora possível</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.7;">Nenhuma estimativa de recuperação foi assumida. A tabela mostra o que <em>valem</em> diferentes melhoras — o research vai descobrir qual é atingível.</p>
+          <div class="sens-wrap">
+            <table class="sens">
+              <thead><tr>
+                <th>Melhora</th>
+                <th>Nova taxa</th>
+                <th>Receita adicional / mês</th>
+                <th>/ ano</th>
+              </tr></thead>
+              <tbody id="sensBody"></tbody>
+            </table>
+          </div>
+
+          <div class="whatif-block">
+            <div class="whatif-title">🎯 Simulador "e se?" — arraste para explorar</div>
+            <div class="whatif-slider-wrap">
+              <label>Se a taxa subir</label>
+              <input type="range" id="whatifSlider" min="0.1" max="5" step="0.1" value="0.5"
+                style="background:linear-gradient(90deg,var(--green) 9%,var(--border2) 9%)"
+                oninput="updateWhatif(this)">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--green);min-width:52px;" id="wfPpLabel">+0,5pp</span>
+            </div>
+            <div class="whatif-result">
+              <div class="whatif-cell"><div class="wc-label">Nova taxa</div><div class="wc-val" id="wfTaxa">—</div><div class="wc-sub" id="wfSub">—</div></div>
+              <div class="whatif-cell"><div class="wc-label">Receita / mês</div><div class="wc-val" id="wfMes">—</div><div class="wc-sub" id="wfConv">—</div></div>
+              <div class="whatif-cell"><div class="wc-label">Projeção anual</div><div class="wc-val" id="wfAno">—</div><div class="wc-sub">se mantido</div></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:6px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:5px;">Teto teórico do ponto de fricção</div>
+            <div style="font-size:12px;color:var(--body);line-height:1.7;" id="teto">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-num">4</div>
+          <span class="card-title">Linha do Tempo</span>
+          <span class="card-note">&nbsp;— custo de cada semana sem agir</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6;">Independente de quanto o research vai recuperar, o problema já está em curso.</p>
+          <div class="field-row" style="margin-bottom:16px;">
+            <div class="field"><label>Semanas de research</label><div class="input-wrap"><input type="number" id="semR" value="3" min="1" oninput="calc()"><span class="affix">sem</span></div></div>
+            <div class="field"><label>Semanas até implementação</label><div class="input-wrap"><input type="number" id="semI" value="6" min="1" oninput="calc()"><span class="affix">sem</span></div></div>
+          </div>
+          <div class="tl-track">
+            <div class="tl-seg tl-research" id="tlR" style="width:33%">Research</div>
+            <div class="tl-seg tl-impl"     id="tlI" style="width:67%">Implementação</div>
+          </div>
+          <div class="tl-legend">
+            <div class="tl-item"><div class="tl-dot" style="background:#D6E4F5;border:1px solid #B0CCE8;"></div><span id="lgR">Research: 3 sem</span></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#D6EDE2;border:1px solid #B0D8C0;"></div><span id="lgI">Implementação: 6 sem</span></div>
+            <div class="tl-item"><div class="tl-dot" style="background:var(--border);"></div><span id="lgT">Total: 9 sem</span></div>
+          </div>
+          <div class="cost-box">
+            <div class="c-label">⏳ Custo de cada semana de atraso — por 0,1pp de melhora potencial</div>
+            <div class="c-val" id="custSem">—</div>
+            <div class="c-sub" id="custTotal">—</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PAINEL DO DECISOR -->
+    <div style="position:sticky;top:24px;">
+      <div class="decisor-panel">
+
+        <div class="dp-header">
+          <div class="dp-eyebrow">Para leitura direta</div>
+          <div class="dp-title" id="dpTitle">Antes de aprovar este research</div>
+          <div class="dp-subtitle" id="dpSubtitle">Cada seção responde uma pergunta que o decisor provavelmente vai fazer</div>
+        </div>
+
+        <!-- MODO 1: blocos narrativos -->
+        <div id="panelResearch">
+          <div class="arg-block">
+            <div class="arg-num" style="color:var(--navy);"><div class="dot" style="background:var(--navy);"></div>O que sabemos com certeza</div>
+            <div class="arg-text" id="bloco1">—</div>
+          </div>
+          <div class="arg-block objection">
+            <div class="obj-badge q">Pergunta comum</div>
+            <div class="arg-heading">"Mas vocês não sabem quanto vão recuperar."</div>
+            <div class="arg-text" id="bloco2">—</div>
+          </div>
+          <div class="arg-block">
+            <div class="arg-num" style="color:var(--green);"><div class="dot" style="background:var(--green);"></div>O que o research faz neste contexto</div>
+            <div class="arg-text" id="bloco3">—</div>
+          </div>
+          <div class="arg-block" style="background:var(--amber-bg);border-left:3px solid var(--amber-bd);">
+            <div class="obj-badge a">Pergunta comum</div>
+            <div class="arg-heading" style="color:var(--amber);">"Podemos deixar para depois."</div>
+            <div class="arg-text" id="bloco4">—</div>
+          </div>
+          <div class="arg-block">
+            <div class="arg-num" style="color:var(--amber);"><div class="dot" style="background:var(--amber);"></div>A decisão em aberto</div>
+            <div class="arg-text" id="bloco5">—</div>
+          </div>
+        </div>
+
+        <!-- MODO 2: Q&A por evidência -->
+        <div id="panelImpl" style="display:none;">
+          <div class="qblock" id="qi_summary" style="background:var(--bg);">
+            <div class="qblock-badge missing">Base de evidência</div>
+            <div class="qblock-answer" id="qi_summary_text" style="font-size:12.5px;color:var(--body);line-height:1.7;">Selecione as evidências que você tem acima.</div>
+          </div>
+          <div id="qi_container"></div>
+
+          <!-- OBJEÇÕES TÉCNICAS SOBRE O MODELO — sempre visível -->
+          <div style="background:#FAFAF8;border-top:2px solid var(--navy);padding:15px 20px 4px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:4px;">Perguntas técnicas sobre o modelo</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-style:italic;">Se alguém mais técnico questionar o modelo em si — não a evidência, mas o próprio simulador</div>
+          </div>
+          <div id="qi_tech_objections"></div>
+          <div class="qblock" id="qi_proativo" style="background:var(--blue-bg);border-left:3px solid var(--navy);">
+            <div class="arg-num" style="color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:7px;"><div style="width:6px;height:6px;border-radius:50%;background:var(--navy);flex-shrink:0;"></div>Declare antes de ser perguntado</div>
+            <div class="arg-text" id="qi_proativo_text">—</div>
+          </div>
+        </div>
+
+        <div class="dp-cta">
+          <div class="dp-cta-text">Copie o argumento completo para e-mail ou apresentação</div>
+          <button class="copy-btn" onclick="copyAll(this)">Copiar tudo</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-footer">
+    <span class="footer-note">Análise de sensibilidade · Nenhum percentual de recuperação foi assumido · Premissas explícitas</span>
+    <span class="footer-note" id="footerDate">—</span>
+  </div>
+</div>
+
+<script>
+  document.getElementById('footerDate').textContent =
+    new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+
+  function fmt(n)  { return new Intl.NumberFormat('pt-BR').format(Math.round(n)); }
+  function fmtR(n) { return 'R$ ' + new Intl.NumberFormat('pt-BR').format(Math.round(n)); }
+  function v(id)   { return parseFloat(document.getElementById(id).value) || 0; }
+  function chip(t, c) { return `<span class="chip chip-${c}">${t}</span>`; }
+
+  let currentMode = 'research';
+  let evidSet     = new Set();
+  let activePreset = null;
+
+  const ALL_METHODS = ['ab_test','analytics','survey','serie_hist','benchmark','regressao','quali','elasticidade'];
+
+  const PRESETS = {
+    alta:  ['ab_test','analytics','survey','serie_hist','benchmark','regressao','elasticidade'],
+    media: ['analytics','survey','quali'],
+    baixa: ['quali']
+  };
+
+  // ── MODE TOGGLE ──
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnMode1').classList.toggle('active', mode === 'research');
+    document.getElementById('btnMode2').classList.toggle('active', mode === 'impl');
+    document.getElementById('evidSelector').classList.toggle('show', mode === 'impl');
+    if (mode === 'research') {
+      document.getElementById('panelResearch').style.display = 'block';
+      document.getElementById('panelImpl').style.display = 'none';
+    } else {
+      document.getElementById('panelResearch').style.display = 'none';
+      document.getElementById('panelImpl').style.display = 'block';
+    }
+    calc();
+  }
+
+  // ── PRESET ──
+  function applyPreset(level) {
+    activePreset = level;
+    evidSet = new Set(PRESETS[level]);
+    updateAllCheckboxes();
+    updatePresetBtns();
+    calc();
+  }
+
+  function updatePresetBtns() {
+    ['alta','media','baixa'].forEach(l => {
+      document.getElementById('preset_' + l).className =
+        'evid-preset' + (activePreset === l ? ` active-${l}` : '');
+    });
+  }
+
+  // ── INDIVIDUAL TOGGLE ──
+  function toggleEvid(key) {
+    if (evidSet.has(key)) evidSet.delete(key);
+    else evidSet.add(key);
+    activePreset = null; // manual = clear preset highlight
+    updatePresetBtns();
+    updateCheckbox(key);
+    calc();
+  }
+
+  function updateCheckbox(key) {
+    const btn = document.getElementById('evid_' + key);
+    const chk = document.getElementById('chk_' + key);
+    if (!btn) return;
+    const sel = evidSet.has(key);
+    btn.classList.toggle('selected', sel);
+    chk.textContent = sel ? '✓' : '';
+  }
+
+  function updateAllCheckboxes() {
+    ALL_METHODS.forEach(k => updateCheckbox(k));
+  }
+
+  const rowPps = [0.1, 0.2, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
+
+  function pal(i, n) {
+    const t = i / (n - 1);
+    if (t < 0.25) return { tag:'#EEF3FA', tx:'#2A4F8F', bar:'#7AA4D4' };
+    if (t < 0.5)  return { tag:'#EBF5F0', tx:'#2A6B48', bar:'#5AB88A' };
+    if (t < 0.75) return { tag:'#E4F5EC', tx:'#1A6640', bar:'#3AAD6A' };
+    return               { tag:'#D8F0E4', tx:'#0F4D2E', bar:'#1A9955' };
+  }
+
+  function updateDrop(el) {
+    const p = el.value;
+    el.style.background = `linear-gradient(90deg,var(--red) ${p/95*100}%,var(--border2) ${p/95*100}%)`;
+    document.getElementById('dropVal').textContent = p + '%';
+    document.getElementById('dropLabel').innerHTML =
+      `Taxa de abandono nesse ponto — <span style="font-family:'IBM Plex Mono',monospace;color:var(--red);font-weight:600;">${p}%</span>`;
+  }
+
+  function updateWhatif(el) {
+    const pp  = parseFloat(el.value);
+    const vis = v('visitantes'), taxa = v('taxa'), ticket = v('ticket');
+    const pct = ((pp - 0.1) / 4.9 * 100).toFixed(1);
+    el.style.background = `linear-gradient(90deg,var(--green) ${pct}%,var(--border2) ${pct}%)`;
+    const rec = vis * (pp / 100) * ticket;
+    document.getElementById('wfPpLabel').textContent = '+' + pp.toFixed(1).replace('.',',') + 'pp';
+    document.getElementById('wfTaxa').textContent = (taxa + pp).toFixed(2) + '%';
+    document.getElementById('wfSub').textContent  = `era ${taxa}%`;
+    document.getElementById('wfMes').textContent  = fmtR(rec);
+    document.getElementById('wfConv').textContent = `+${fmt(vis * pp / 100)} conv/mês`;
+    document.getElementById('wfAno').textContent  = fmtR(rec * 12);
+    document.querySelectorAll('#sensBody tr').forEach(tr => {
+      tr.classList.toggle('row-active', Math.abs(parseFloat(tr.dataset.pp) - pp) < 0.06);
+    });
+  }
+
+  // ── METODOLOGIAS ──
+  function buildMetodologias(vis, taxa, ticket, nome, perdidos, valor01pp, semTotal) {
+    return {
+      ab_test: {
+        label: 'A/B test / Experimento controlado',
+        question: '"Onde está o A/B test?"',
+        covered: 'Você tem resultado de experimento controlado com grupo de controle e tratamento. É a evidência causal mais forte disponível — o efeito foi medido, não inferido.',
+        gap: `Um A/B test mediria o impacto causal da solução com precisão estatística. Não temos um. O custo de fazer agora: semanas adicionais com o problema ativo (${chip(fmtR(valor01pp)+'/sem por 0,1pp','red')}). <em>A pergunta correta: essa certeza adicional vale o custo de esperar?</em>`,
+        severity: 'medium'
+      },
+      analytics: {
+        label: 'Analytics quantitativo',
+        question: '"Esses dados são suficientes para decidir?"',
+        covered: `Você tem analytics quantitativo — comportamento agregado, funil, dados de sessão. A evidência aponta na direção de "${nome}" como ponto de atenção com magnitude observável.`,
+        gap: `Analytics quantitativo apontaria a direção e magnitude do problema em "${nome}" com maior precisão. Sem ele, a evidência é direcional mas com menor confiança na magnitude — útil para orientar, não para prever.`,
+        severity: 'medium'
+      },
+      survey: {
+        label: 'Survey / Pesquisa quantitativa',
+        question: '"Vocês perguntaram diretamente aos usuários?"',
+        covered: 'Você tem survey com amostra representativa. A percepção declarada reforça a direção indicada pelo comportamento observado.',
+        gap: `Survey adicionaria a perspectiva declarada dos usuários sobre "${nome}". Sem ele, trabalhamos com comportamento observado. Declarado e observado nem sempre coincidem — o que é uma fonte de incerteza sobre a interpretação.`,
+        severity: 'low'
+      },
+      serie_hist: {
+        label: 'Série histórica',
+        question: '"Esse padrão não é sazonal ou pontual?"',
+        covered: 'Você tem série histórica. O padrão se mantém ao longo do tempo — não é flutuação pontual, sazonalidade ou artefato de um período específico.',
+        gap: `Série histórica confirmaria que o padrão em "${nome}" é estrutural, não sazonal. Sem ela, a linha de base usa a média recente — o que pode distorcer a referência em negócios com variação temporal significativa.`,
+        severity: 'medium'
+      },
+      benchmark: {
+        label: 'Benchmark de setor',
+        question: '"Qual o benchmark para esse padrão?"',
+        covered: 'Você tem dados comparativos de setor. A evidência aponta na mesma direção que o contexto externo — o que reforça a relevância do problema.',
+        gap: `Benchmark de setor daria contexto sobre se o padrão em "${nome}" é típico ou anômalo. Sem ele, trabalhamos com referência interna — defensável, mas sem resposta sobre se a magnitude é alta ou baixa para o mercado.`,
+        severity: 'low'
+      },
+      regressao: {
+        label: 'Regressão / Modelagem estatística',
+        question: '"Outros fatores não explicam esse padrão?"',
+        covered: 'Você tem modelagem estatística que isola a contribuição desse ponto de outras variáveis. A direção indicada é mais robusta a fatores de confusão.',
+        gap: `Regressão isolaria a contribuição desse ponto de outros fatores (sazonalidade, mix de tráfego, campanhas). Sem ela, a evidência é direcional — aponta para "${nome}" como área de atenção, mas sem isolar sua contribuição independente. Premissa razoável para padrões estáveis; mais fraca se houver muitas variáveis em mudança simultânea.`,
+        severity: 'medium'
+      },
+      quali: {
+        label: 'Pesquisa qualitativa',
+        question: '"Vocês sabem o que está por trás desse padrão?"',
+        covered: `Você tem pesquisa qualitativa. A evidência aponta não só para o padrão em "${nome}", mas oferece hipóteses sobre o que pode estar gerando — o que orienta melhor a direção da solução.`,
+        gap: `Pesquisa qualitativa ofereceria hipóteses sobre o que pode estar por trás do padrão em "${nome}". Sem ela, temos direção mas sem profundidade — o que aumenta o risco de uma solução na direção certa mas com abordagem inadequada.`,
+        severity: 'medium'
+      },
+      elasticidade: {
+        label: 'Elasticidade conhecida',
+        question: '"Quanto a taxa vai responder a uma melhora?"',
+        covered: 'Você conhece a elasticidade — há evidência de como variações neste ponto respondem à taxa de conversão. A direção e a ordem de magnitude são estimáveis.',
+        gap: `Elasticidade conhecida responderia como a taxa de conversão responde a variações neste ponto. Sem ela, não temos como estimar a magnitude — <strong>por isso a tabela mostra o valor de cada incremento sem prever qual é atingível.</strong> Qualquer número específico de recuperação seria especulação sem essa evidência.`,
+        severity: 'high'
+      }
+    };
+  }
+
+  // ── OBJEÇÕES TÉCNICAS SOBRE O MODELO ──
+  const TECH_OBJECTIONS = [
+    {
+      q: '"Não existe experimento nem teste controlado — como confiar nesse número?"',
+      a: 'Correto, e por isso este modelo não faz previsão. É uma <strong>análise de sensibilidade</strong>: mostra o valor de diferentes melhoras possíveis sem afirmar que alguma delas vai acontecer. O objetivo é apoiar a decisão — reduzir o risco de agir sem nenhuma referência —, não substituir um experimento.'
+    },
+    {
+      q: '"Não há benchmark citado — de onde vêm os parâmetros?"',
+      a: 'Todos os valores são calculados exclusivamente com os dados internos declarados: visitantes, taxa e ticket. O modelo não depende de benchmark externo — o que o torna defensável, mas com uma limitação clara: não sabemos se o potencial identificado é alto ou baixo para o setor.'
+    },
+    {
+      q: '"Não há modelagem estatística — outros fatores não estão sendo ignorados?"',
+      a: 'Este modelo não isola variáveis nem controla fatores externos. É determinístico: os outputs são consequência direta dos inputs declarados. A incerteza está nos inputs — se a taxa for instável ou influenciada por outros fatores, a referência pode estar distorcida. Isso deve ser declarado abertamente ao apresentar.'
+    },
+    {
+      q: '"Não há baseline comportamental robusta — a taxa atual é confiável como referência?"',
+      a: 'A linha de base usa a taxa de conversão média declarada como proxy. É um ponto de partida, não uma medição validada. Se houver alta variação na taxa ao longo do tempo ou mudanças recentes no mix de tráfego, o baseline pode não representar o estado real. Recomenda-se usar média de pelo menos 90 dias.'
+    },
+    {
+      q: '"Não há intervalo de confiança — qual a margem de erro?"',
+      a: 'Não há intervalo de confiança porque não há inferência estatística — o modelo é determinístico, não probabilístico. A incerteza não está no cálculo: está nos inputs. Se a taxa variar ou o ticket mudar, os valores mudam proporcionalmente. A tabela de sensibilidade já exibe essa variação de forma transparente — use-a como referência visual de variação.'
+    }
+  ];
+
+  function buildTechObjections() {
+    const container = document.getElementById('qi_tech_objections');
+    if (!container) return;
+    container.innerHTML = '';
+    TECH_OBJECTIONS.forEach(obj => {
+      const div = document.createElement('div');
+      div.className = 'qblock qblock-missing';
+      div.innerHTML = `
+        <div class="qblock-badge missing">Questão técnica</div>
+        <div class="qblock-question" style="color:var(--navy);">${obj.q}</div>
+        <div class="qblock-answer">${obj.a}</div>`;
+      container.appendChild(div);
+    });
+  }
+
+  function calc() {
+    const vis    = v('visitantes');
+    const taxa   = v('taxa');
+    const ticket = v('ticket');
+    const drop   = v('dropFunil');
+    const semR   = v('semR');
+    const semI   = v('semI');
+    const nome   = document.getElementById('nomeFricao').value || '(ponto de fricção)';
+
+    const conv      = vis * (taxa / 100);
+    const recAt     = conv * ticket;
+    const perdidos  = vis * (drop / 100);
+    const valor1pp  = vis * 0.01  * ticket;
+    const valor01pp = vis * 0.001 * ticket;
+    const semTotal  = semR + semI;
+    const meses     = semTotal / 4.3;
+
+    document.getElementById('recAtual').textContent  = fmtR(recAt);
+    document.getElementById('convAtual').textContent = fmt(conv);
+    document.getElementById('valor1pp').textContent  = fmtR(valor1pp) + '/mês';
+    document.getElementById('perdidosDisplay').textContent = fmt(perdidos);
+    document.getElementById('perdidosSub').textContent = `Teto teórico se eliminado por completo: ${fmtR(perdidos * ticket)}/mês`;
+
+    document.getElementById('teto').innerHTML =
+      `Se o problema "<strong>${nome}</strong>" fosse eliminado por completo (teto teórico), a taxa poderia subir de <strong>${taxa}%</strong> para até <strong>${(taxa+drop).toFixed(1)}%</strong> — potencial de <strong>${fmtR(perdidos*ticket)}/mês</strong>. ` +
+      (currentMode === 'research' ? 'O research descobre qual fração disso é endereçável.' : 'As descobertas já indicam qual fração é endereçável — o próximo passo é agir.');
+
+    const tot = semR + semI || 1;
+    document.getElementById('tlR').style.width = (semR/tot*100).toFixed(1)+'%';
+    document.getElementById('tlI').style.width = (semI/tot*100).toFixed(1)+'%';
+    document.getElementById('lgR').textContent = currentMode === 'research' ? `Research: ${semR} sem` : `Validação: ${semR} sem`;
+    document.getElementById('lgI').textContent = `Implementação: ${semI} sem`;
+    document.getElementById('lgT').textContent = `Total: ${semTotal} sem (~${meses.toFixed(1)} meses)`;
+    document.getElementById('custSem').textContent  = fmtR(valor01pp) + ' / semana';
+    document.getElementById('custTotal').textContent =
+      `${semTotal} sem × ${fmtR(valor01pp)} = ${fmtR(valor01pp * semTotal)} por 0,1pp de melhora potencial`;
+
+    // Sensitivity table
+    const maxRec = vis * (rowPps[rowPps.length-1]/100) * ticket;
+    const tbody  = document.getElementById('sensBody');
+    tbody.innerHTML = '';
+    rowPps.forEach((pp, i) => {
+      const extra = vis*(pp/100)*ticket, nova = taxa+pp, p = pal(i,rowPps.length);
+      const bw = (extra/maxRec*100).toFixed(1);
+      const tr = document.createElement('tr');
+      tr.dataset.pp = pp;
+      tr.innerHTML = `
+        <td><span class="pp-tag" style="background:${p.tag};color:${p.tx};border-color:${p.tx}30;">+${pp.toFixed(1).replace('.',',')}pp</span></td>
+        <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--body);">${nova.toFixed(2)}%</td>
+        <td><div class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:${bw}%;background:${p.bar};"></div></div><span class="bar-amount" style="color:${p.tx};">${fmtR(extra)}</span></div></td>
+        <td><span class="yr-val">${fmtR(extra*12)}</span></td>`;
+      tbody.appendChild(tr);
+    });
+
+    if (currentMode === 'research') {
+      buildPanelResearch({ vis, taxa, ticket, nome, recAt, perdidos, valor1pp, valor01pp, semTotal });
+    } else {
+      buildPanelImpl({ vis, taxa, ticket, nome, recAt, perdidos, valor1pp, valor01pp, semTotal });
+    }
+
+    updateWhatif(document.getElementById('whatifSlider'));
+  }
+
+  function buildPanelResearch({ vis, taxa, ticket, nome, recAt, perdidos, valor1pp, valor01pp, semTotal }) {
+    document.getElementById('dpTitle').textContent = 'Antes de aprovar este research';
+    document.getElementById('dpSubtitle').textContent = 'Cada seção responde uma pergunta que o decisor provavelmente vai fazer';
+
+    document.getElementById('bloco1').innerHTML =
+      `Nos últimos 90 dias, ${chip(fmt(vis)+' visitantes/mês','navy')} chegaram com taxa de conversão de ${chip(taxa+'%','navy')}, gerando ${chip(fmtR(recAt)+'/mês','navy')}. ` +
+      `No ponto "${nome}", ${chip(fmt(perdidos)+' usuários/mês','red')} abandonam o fluxo. ` +
+      `Cada 0,1pp de conversão recuperado vale ${chip(fmtR(valor01pp)+'/mês','green')} — calculado direto do volume e ticket, sem nenhuma estimativa.`;
+
+    document.getElementById('bloco2').innerHTML =
+      `Correto — e é exatamente por isso que não assumimos nenhum número. Estimar recuperação sem experimento ou série histórica seria inventar precisão que não existe. ` +
+      `O que este modelo mostra é o valor em jogo: se o research viabilizar ${chip('+0,5pp','green')}, o retorno é ${chip(fmtR(vis*0.005*ticket)+'/mês','green')}; ` +
+      `se viabilizar ${chip('+1pp','green')}, é ${chip(fmtR(valor1pp)+'/mês','green')}. ` +
+      `<em>A pergunta não é "quanto vamos recuperar?" — é "vale investigar se há algo a recuperar?"</em>`;
+
+    document.getElementById('bloco3').innerHTML =
+      `O research não promete resultado — ele <strong>reduz o risco de investir na direção errada</strong>. Sem ele, qualquer decisão sobre "${nome}" é uma aposta não informada. ` +
+      `Com ele, você tem evidência direcional: sabe se o problema aponta para algo endereçável via design, quais hipóteses têm mais suporte e quais soluções têm maior probabilidade de mover a taxa. ` +
+      `O custo de implementar na direção errada — em engenharia, retrabalho e oportunidade — tende a ser muito maior do que o custo do research.`;
+
+    document.getElementById('bloco4').innerHTML =
+      `Cada semana sem endereçar o problema custa ${chip(fmtR(valor01pp),'red')} por 0,1pp de melhora potencial. ` +
+      `Ao longo do processo de ${semTotal} semanas: ${chip(fmtR(valor01pp * semTotal),'red')} por 0,1pp. ` +
+      `Adiar não elimina o custo — ele continua correndo. A decisão de não decidir já tem um preço.`;
+
+    document.getElementById('bloco5').innerHTML =
+      `O investimento em research é defensável se o potencial de melhora — mesmo que parcial — supera o custo do processo. ` +
+      `Com ${chip(fmtR(perdidos*ticket)+'/mês','amber')} de potencial em "${nome}", recuperar qualquer fração acima de ~0,2pp já cobre ciclos futuros. ` +
+      `<strong>A questão: existe hipótese forte o suficiente de que este problema é endereçável via design para justificar investigá-la?</strong>`;
+  }
+
+  function buildPanelImpl({ vis, taxa, ticket, nome, recAt, perdidos, valor1pp, valor01pp, semTotal }) {
+    document.getElementById('dpTitle').textContent = 'Temos evidência. Quanto custa não agir?';
+    document.getElementById('dpSubtitle').textContent = 'O que você tem · O que você não tem · Como responder se perguntarem';
+
+    const METO = buildMetodologias(vis, taxa, ticket, nome, perdidos, valor01pp, semTotal);
+    const haveList = ALL_METHODS.filter(k => evidSet.has(k)).map(k => METO[k].label);
+    const gapList  = ALL_METHODS.filter(k => !evidSet.has(k));
+
+    // Summary
+    if (haveList.length === 0) {
+      document.getElementById('qi_summary_text').innerHTML =
+        `<em>Selecione as evidências que você tem acima (ou use um atalho de nível) para ver o argumento adaptado.</em>`;
+    } else {
+      document.getElementById('qi_summary_text').innerHTML =
+        `<strong>Você tem:</strong> ${haveList.join(', ')}.<br>` +
+        (gapList.length > 0
+          ? `As seções abaixo mostram como responder às perguntas sobre o que você não tem.`
+          : `<span style="color:var(--green);">Base de evidência completa — todas as metodologias cobertas.</span>`);
+    }
+
+    // Generate Q&A blocks
+    const container = document.getElementById('qi_container');
+    container.innerHTML = '';
+
+    ALL_METHODS.forEach(key => {
+      const m = METO[key];
+      const has = evidSet.has(key);
+      const sev = m.severity; // 'low' | 'medium' | 'high'
+
+      let cls = 'qblock';
+      let badgeCls, badgeTxt, questionColor;
+
+      if (has) {
+        cls += ' qblock-covered';
+        badgeCls = 'covered'; badgeTxt = '✓ Você tem';
+        questionColor = 'var(--green)';
+      } else if (sev === 'high') {
+        cls += ' qblock-missing-hi';
+        badgeCls = 'gap'; badgeTxt = 'Gap crítico';
+        questionColor = 'var(--amber)';
+      } else if (sev === 'medium') {
+        cls += ' qblock-missing';
+        badgeCls = 'missing'; badgeTxt = 'Pergunta comum';
+        questionColor = 'var(--navy)';
+      } else {
+        cls += ' qblock-missing';
+        badgeCls = 'missing'; badgeTxt = 'Gap menor';
+        questionColor = 'var(--muted)';
+      }
+
+      const div = document.createElement('div');
+      div.className = cls;
+      div.innerHTML = `
+        <div class="qblock-badge ${badgeCls}">${badgeTxt}</div>
+        <div class="qblock-question" style="color:${questionColor};">${m.question}</div>
+        <div class="qblock-answer">${has ? m.covered : m.gap}</div>`;
+      container.appendChild(div);
+    });
+
+    // Proactive statement
+    const gaps = gapList.map(k => METO[k].label);
+    document.getElementById('qi_proativo_text').innerHTML = gaps.length === 0
+      ? `Sua base de evidência é sólida. Apresente o que você tem com confiança.`
+      : `Declare abertamente no início da apresentação: <strong>"Temos ${haveList.length > 0 ? haveList.join(', ') : 'evidência qualitativa'}. ` +
+        `Não temos ${gaps.slice(0,2).join(' nem ')}${gaps.length > 2 ? ' entre outros' : ''}. ` +
+        `Este modelo não é uma previsão — é uma referência para dimensionar o valor em jogo."</strong> ` +
+        `Quem declara as próprias limitações antes de ser questionado transmite muito mais credibilidade do que quem as defende.`;
+
+    buildTechObjections();
+  }
+
+  function copyAll(btn) {
+    let text = document.getElementById('dpTitle').textContent.toUpperCase() + '\n' + '─'.repeat(44) + '\n';
+    if (currentMode === 'research') {
+      ['bloco1','bloco2','bloco3','bloco4','bloco5'].forEach(id => {
+        text += '\n' + document.getElementById(id).innerText + '\n';
+      });
+    } else {
+      text += '\n' + document.getElementById('qi_summary_text').innerText + '\n';
+      document.querySelectorAll('#qi_container .qblock').forEach(el => {
+        text += '\n' + el.innerText + '\n';
+      });
+      text += '\n' + document.getElementById('qi_proativo_text').innerText + '\n';
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copiado';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar tudo'; btn.classList.remove('copied'); }, 2500);
+    });
+  }
+
+  document.getElementById('dropFunil').style.background = 'linear-gradient(90deg,var(--red) 63%,var(--border2) 63%)';
+  calc();
+</script>
+
+</body>
+</html>
